@@ -43,7 +43,7 @@ export function EndingApp() {
               onClick={() => {
                 // Save first, then reload clean so every window closes on the broken machine.
                 saveGame(newGame());
-                location.assign(location.pathname);
+                location.assign(`${location.pathname}${location.search}`);
               }}
             >
               Yes, play again

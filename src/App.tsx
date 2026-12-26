@@ -135,8 +135,14 @@ function Shell() {
           effects={effects}
           onToggleEffects={toggleEffects}
           status={`${game.solved.length}/10 flags · ${score(game)} pts`}
-          // Every view opens the terminal from the #terminal link.
-          onOpenHome={() => (location.hash = 'terminal')}
+          // Every view opens the terminal from the #terminal link (even if already at #terminal).
+          onOpenHome={() => {
+            if (location.hash === '#terminal') {
+              window.dispatchEvent(new HashChangeEvent('hashchange'));
+            } else {
+              location.hash = 'terminal';
+            }
+          }}
         />
         {listView ? <ListView /> : isPhone ? <PhoneView /> : <DesktopView />}
       </div>
