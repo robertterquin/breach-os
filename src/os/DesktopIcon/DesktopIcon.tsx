@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react';
+import { Fragment, type ButtonHTMLAttributes } from 'react';
 import { Glyph, type GlyphKind } from '../Glyph/Glyph';
 import type { Accent } from '../accent';
 import './DesktopIcon.css';
@@ -38,7 +38,18 @@ export function DesktopIcon({
           </span>
         )}
       </span>
-      <span className="dicon__label">{label}</span>
+      <span className="dicon__label">
+        {label.split('_').map((part, i) => (
+          <Fragment key={i}>
+            {i > 0 && (
+              <>
+                _<wbr />
+              </>
+            )}
+            {part}
+          </Fragment>
+        ))}
+      </span>
     </button>
   );
 }

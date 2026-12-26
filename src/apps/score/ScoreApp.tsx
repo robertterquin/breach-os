@@ -39,7 +39,7 @@ export function ScoreApp({ onOpenApp }: { onOpenApp: (id: AppId) => void }) {
             return (
               <tr key={c.id} data-status={solved ? 'solved' : open ? 'open' : 'locked'}>
                 <td>
-                  {c.id} {c.title}
+                  {c.id} · {c.title}
                 </td>
                 <td>{c.points}</td>
                 <td>

@@ -85,7 +85,7 @@ export function ChallengePanel({ challengeId }: { challengeId: string }) {
   return (
     <section className="challenge" aria-label={`Answer for ${challengeId}`}>
       <p className="challenge__head">
-        <strong>{challengeId}</strong> {challenge.title} · {challenge.points} pts ·{' '}
+        <strong>{challengeId}</strong> · {challenge.title} · {challenge.points} pts ·{' '}
         {challenge.difficulty}
         {solved && <span className="challenge__solved"> ✓ solved</span>}
       </p>
