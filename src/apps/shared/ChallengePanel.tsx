@@ -1,9 +1,11 @@
 import { useId, useState } from 'react';
-import { categories } from '../../game/challenges';
+import { categories, challenges } from '../../game/challenges';
 import {
   findChallenge,
+  hashFlag,
   isCategoryOpen,
   isFinished,
+  nextHint,
   repairStage,
   submitFlag,
 } from '../../game/engine';
@@ -17,25 +19,51 @@ type Message = { kind: 'ok' | 'error'; lines: string[] } | null;
 export function ChallengePanel({ challengeId }: { challengeId: string }) {
   const { game, setGame } = useGame();
   const [flag, setFlag] = useState('');
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message>(null);
   const [hinting, setHinting] = useState(false);
   const inputId = useId();
   const challenge = findChallenge(challengeId)!;
   const solved = game.solved.includes(challengeId);
   const hintsTaken = challenge.hints.slice(0, game.hintsTaken[challengeId] ?? 0);
+  const upcomingHint = nextHint(game, challengeId);
 
   const submit = async () => {
+    if (busy) return;
     if (!flag.trim()) {
       setMessage({ kind: 'error', lines: ['Enter a flag first, e.g. FLAG{...}'] });
       return;
     }
+    setBusy(true);
     const before = game;
-    const result = await submitFlag(before, flag, { id: challengeId });
-    setGame(result.state);
-    if (result.outcome !== 'correct') {
+    const hash = await hashFlag(flag);
+    const other = challenges.find((c) => c.id !== challengeId && c.flagHash === hash);
+    if (other) {
+      setBusy(false);
       setMessage({
         kind: 'error',
-        lines: ['✕ Not the flag. Check every character, then try again.'],
+        lines: [
+          isCategoryOpen(before, other.category)
+            ? `That's the flag for ${other.id} (${other.title}), not ${challengeId}. Switch to ${other.id} to submit it.`
+            : `That flag is real, but ${other.category}/ is still locked. Come back later.`,
+        ],
+      });
+      return;
+    }
+
+    const result = await submitFlag(before, flag, { id: challengeId });
+    setBusy(false);
+    setGame(result.state);
+    if (result.outcome !== 'correct') {
+      const unlockedFreeHint =
+        nextHint(before, challengeId)?.cost !== 0 &&
+        nextHint(result.state, challengeId)?.cost === 0;
+      setMessage({
+        kind: 'error',
+        lines: [
+          '✕ Not the flag. Check every character, then try again.',
+          ...(unlockedFreeHint ? ['Hint 1 for this challenge is now free.'] : []),
+        ],
       });
       return;
     }
@@ -98,7 +126,7 @@ export function ChallengePanel({ challengeId }: { challengeId: string }) {
             Submit flag
           </button>
           <button type="button" className="btn" onClick={() => setHinting(true)}>
-            Hint
+            {upcomingHint?.cost === 0 ? 'Hint (free)' : 'Hint'}
           </button>
         </form>
       )}
