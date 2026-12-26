@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMediaQuery } from './lib/useMediaQuery';
 import { isFinished, repairStage, score, type GameState } from './game/engine';
 import { GameProvider } from './game/GameProvider';
@@ -86,6 +86,7 @@ function Shell() {
   const isPhone = useMediaQuery('(max-width: 767px)');
   const [listView, setListView] = useState(readListViewPref);
   const [booting, setBooting] = useState(shouldBoot);
+  const startupLines = useMemo(() => bootLines(game), [game]);
 
   // The terminal's hidden reboot command replays the boot sequence.
   useEffect(() => {
@@ -139,7 +140,7 @@ function Shell() {
         />
         {listView ? <ListView /> : isPhone ? <PhoneView /> : <DesktopView />}
       </div>
-      {booting && <BootScreen lines={bootLines(game)} onDone={finishBoot} />}
+      {booting && <BootScreen lines={startupLines} onDone={finishBoot} />}
     </>
   );
 }

@@ -9,6 +9,7 @@ type BootScreenProps = {
 const STEP_MS = 190;
 const HOLD_MS = 450;
 const FADE_MS = 250;
+const IGNORED_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
 
 /** The one orchestrated moment: a short startup log on first visit. Any key or click skips it. */
 export function BootScreen({ lines, onDone }: BootScreenProps) {
@@ -20,22 +21,28 @@ export function BootScreen({ lines, onDone }: BootScreenProps) {
     doneRef.current = onDone;
   }, [onDone]);
 
+  const count = lines.length;
   useEffect(() => {
     skipRef.current?.focus();
-    const timers = lines.map((_, i) => window.setTimeout(() => setShown(i + 1), STEP_MS * (i + 1)));
-    const total = STEP_MS * lines.length + HOLD_MS;
+    const timers = Array.from({ length: count }, (_, i) =>
+      window.setTimeout(() => setShown(i + 1), STEP_MS * (i + 1)),
+    );
+    const total = STEP_MS * count + HOLD_MS;
     timers.push(window.setTimeout(() => setLeaving(true), total));
     timers.push(window.setTimeout(() => doneRef.current(), total + FADE_MS));
     return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [lines]);
+  }, [count]);
 
   useEffect(() => {
-    const skip = () => doneRef.current();
+    const skip = (event: KeyboardEvent) => {
+      if (IGNORED_KEYS.has(event.key)) return;
+      doneRef.current();
+    };
     window.addEventListener('keydown', skip);
     return () => window.removeEventListener('keydown', skip);
   }, []);
 
-  const progress = Math.round((shown / lines.length) * 100);
+  const progress = Math.round((shown / count) * 100);
 
   return (
     <div
@@ -59,7 +66,10 @@ export function BootScreen({ lines, onDone }: BootScreenProps) {
           ref={skipRef}
           type="button"
           className="boot__skip"
-          onClick={() => doneRef.current()}
+          onClick={(event) => {
+            event.stopPropagation();
+            doneRef.current();
+          }}
         >
           Skip
         </button>
