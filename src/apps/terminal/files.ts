@@ -229,6 +229,7 @@ export const intranet: Record<string, string> = {
   ),
   '/robots.txt': 'User-agent: *\nDisallow: /staff-backup/',
   '/staff-backup/': 'Index of /staff-backup/\n  README.txt\n  backup_2024-03-14.tar   0 bytes',
+  '/staff-backup/backup_2024-03-14.tar': '(empty file, 0 bytes)',
   '/staff-backup/README.txt': decoded(
     'U3RhZmYgYmFja3VwIG5vdGVzCkRvIG5vdCBsZXQgc2VhcmNoIGVuZ2luZXMgaW5kZXggdGhpcyBmb2xkZXIuCkZMQUd7cjBib3RzX3R4dF9pc19hX21hcH0=',
   ),
@@ -255,8 +256,11 @@ export function filesIn(category: Category, { hidden = false } = {}): FileNode[]
 export function pageAt(address: string): string | 'not-found' | 'no-host' {
   const match = address
     .trim()
-    .replace(/^https?:\/\//, '')
-    .match(/^lab07\.local(\/.*)?$/);
+    .replace(/^https?:\/\//i, '')
+    .match(/^lab07\.local(\/.*)?$/i);
   if (!match) return 'no-host';
-  return intranet[match[1] || '/'] ?? 'not-found';
+  const path = match[1] || '/';
+  if (intranet[path] !== undefined) return intranet[path];
+  const toggled = path.endsWith('/') ? path.slice(0, -1) || '/' : `${path}/`;
+  return intranet[toggled] ?? 'not-found';
 }

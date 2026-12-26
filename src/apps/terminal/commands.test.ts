@@ -81,10 +81,12 @@ test('the whole game can be solved from the terminal alone', async () => {
   const oldPage = admin.match(/moved to (\S+?),/)![1];
   await solve(flagIn(await t.text(`curl lab07.local${oldPage}`)));
 
-  // web/02: robots.txt names the hidden folder
+  // web/02: robots.txt names the hidden folder (works with or without trailing slash, any host case)
+  assert.match(await t.text('curl HTTP://LAB07.LOCAL/admin/'), /Admin login/);
   const robots = await t.text('curl lab07.local/robots.txt');
   const hidden = robots.match(/Disallow: (\S+)/)![1];
-  assert.match(await t.text(`curl lab07.local${hidden}`), /README\.txt/);
+  assert.match(await t.text(`curl lab07.local${hidden.replace(/\/$/, '')}`), /README\.txt/);
+  assert.match(await t.text(`curl lab07.local${hidden}backup_2024-03-14.tar`), /0 bytes/);
   assert.match(
     await solve(flagIn(await t.text(`curl lab07.local${hidden}README.txt`))),
     /Unlocked: forensics\//,

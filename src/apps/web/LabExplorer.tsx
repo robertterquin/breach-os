@@ -33,7 +33,10 @@ export function LabExplorer() {
         className="explorer__bar"
         onSubmit={(event) => {
           event.preventDefault();
-          setAddress(typed);
+          const trimmed = typed.trim();
+          const next = trimmed.startsWith('/') ? `lab07.local${trimmed}` : trimmed;
+          setTyped(next);
+          setAddress(next);
         }}
       >
         <label htmlFor={addressId}>Address</label>
