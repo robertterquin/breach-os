@@ -2,16 +2,8 @@ import { useState } from 'react';
 import { isFinished, newGame, resultLine } from '../../game/engine';
 import { saveGame } from '../../game/storage';
 import { useGame } from '../../game/useGame';
+import { adminMessage } from '../terminal/files';
 import './EndingApp.css';
-
-// The admin's last message, from the game design doc's Ending.
-const message = [
-  "I didn't wipe this machine to hide something. I wiped it to lock someone out.",
-  "GHOSTWIRE had been copying the lab's files for a week, a few bytes at a time, inside DNS lookups.",
-  'Their last upload bounced at 23:57. One minute later, everything they could reach was gone.',
-  'Thanks for finishing what I started.',
-  '— sysad_07, 2024-03-14 23:58',
-].join('\n');
 
 /** admin_message.txt: the ending, with a shareable result and a way to play again. */
 export function EndingApp() {
@@ -36,7 +28,7 @@ export function EndingApp() {
 
   return (
     <>
-      <pre className="field notes-paper">{message}</pre>
+      <pre className="field notes-paper">{adminMessage}</pre>
       <p className="ending__result">{result}</p>
       <div className="ending__actions">
         <button type="button" className="btn" onClick={() => void copy()}>

@@ -2,8 +2,8 @@
 // A few clue texts contain a flag in readable form; they are stored base64-encoded so a quick
 // search of the source doesn't give the answers away. shortcut: obscure, not secret — anyone
 // who decodes the source can read them; that's the accepted trade-off for a static game.
-import type { Category } from '../../game/challenges.ts';
-import { recoveredFragments, type GameState } from '../../game/engine.ts';
+import { challenges, type Category } from '../../game/challenges.ts';
+import type { GameState } from '../../game/engine.ts';
 
 export type FileNode = {
   kind: 'file';
@@ -16,6 +16,8 @@ export type FileNode = {
   exif?: [string, string][];
   /** The challenge this file is the clue for, e.g. crypto/01. */
   challenge?: string;
+  /** Hidden until all 10 flags are recovered. */
+  endingOnly?: boolean;
 };
 
 export type DirNode = {
@@ -54,11 +56,19 @@ function memoryDump(): string {
   return lines.join('\n');
 }
 
+/** The admin's last message, unlocked in both the desktop and terminal at 10/10. */
+export const adminMessage = [
+  "I didn't wipe this machine to hide something. I wiped it to lock someone out.",
+  "GHOSTWIRE had been copying the lab's files for a week, a few bytes at a time, inside DNS lookups.",
+  'Their last upload bounced at 23:57. One minute later, everything they could reach was gone.',
+  'Thanks for finishing what I started.',
+  '— sysad_07, 2024-03-14 23:58',
+].join('\n');
+
 function notes(state: GameState): string {
-  const recovered = recoveredFragments(state);
-  const lines = Array.from({ length: 10 }, (_, i) =>
-    i < recovered.length
-      ? `[${i + 1}] ${recovered.at(i)}`
+  const lines = challenges.map((c, i) =>
+    state.solved.includes(c.id)
+      ? `[${i + 1}] ${c.fragment}`
       : `[${i + 1}] ▒▒▒▒▒▒▒▒▒▒▒▒ (recover a flag to restore this line)`,
   );
   return ['notes.txt: sysad_07, 2024-03-14', '', ...lines].join('\n');
@@ -79,6 +89,7 @@ export const root: DirNode = {
       ].join('\n'),
     },
     { kind: 'file', name: 'notes.txt', text: notes },
+    { kind: 'file', name: 'admin_message.txt', endingOnly: true, text: adminMessage },
     {
       kind: 'dir',
       name: 'crypto',

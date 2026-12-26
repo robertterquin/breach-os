@@ -40,6 +40,8 @@ const flagIn = (text: string) => {
 test('locked folders and the intranet stay shut until their flags are found', async () => {
   const t = terminal();
   assert.match(await t.text('ls'), /web\/ {2}\(locked\)/);
+  assert.doesNotMatch(await t.text('ls'), /admin_message\.txt/);
+  assert.match(await t.error('cat admin_message.txt'), /no such file/);
   assert.match(await t.error('cd web'), /opens after 2 crypto flags \(0\/2\)/);
   assert.match(await t.error('cat network/dns.log'), /network\/ is locked/);
   assert.match(await t.error('curl lab07.local/admin'), /not answering/);
@@ -54,14 +56,20 @@ test('the whole game can be solved from the terminal alone', async () => {
     return out;
   };
 
-  // crypto/01: Caesar, shift 3
+  // crypto/02 before crypto/01 keeps slot [1] corrupted and places crypto/02 at slot [2]
   await t.lines('cd crypto');
-  const caesarNote = await t.text('cat 01_caesar.txt');
-  await solve(flagIn(await t.text(`decode caesar 3 ${caesarNote}`)));
-
-  // crypto/02: base64; the second crypto flag opens web/
   const blob = await t.text('cat 02_backup.b64');
-  assert.match(await solve(flagIn(await t.text(`decode base64 ${blob}`))), /Unlocked: web\//);
+  await solve(flagIn(await t.text(`decode base64 ${blob}`)));
+  const partialNotes = await t.text('cat ~/notes.txt');
+  assert.match(partialNotes, /\[1\] ▒+/);
+  assert.match(partialNotes, /\[2\] 23:42/);
+
+  // crypto/01: Caesar, shift 3; the second crypto flag opens web/
+  const caesarNote = await t.text('cat 01_caesar.txt');
+  assert.match(
+    await solve(flagIn(await t.text(`decode caesar 3 ${caesarNote}`))),
+    /Unlocked: web\//,
+  );
 
   // crypto/03: Vigenère with the room name as the key
   const cipher = (await t.lines('cat 03_vigenere.txt'))[0];
@@ -116,6 +124,8 @@ test('the whole game can be solved from the terminal alone', async () => {
   assert.equal(score(t.ctx.game), 1300);
   const notes = await t.text('cat ~/notes.txt');
   for (const c of challenges) assert.ok(notes.includes(c.fragment), `notes has ${c.id}`);
+  assert.match(await t.text('ls ~'), /admin_message\.txt/);
+  assert.match(await t.text('cat ~/admin_message.txt'), /sysad_07/);
   assert.match(await t.text('status'), /Flags 10\/10 · Score 1300/);
 });
 

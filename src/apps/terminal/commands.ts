@@ -74,7 +74,9 @@ function lookup(ctx: Context, raw = ''): Found {
   let node: Node = root;
   for (const name of segments) {
     if (node.kind !== 'dir') return null;
-    const child: Node | undefined = node.children.find((c) => c.name === name);
+    const child: Node | undefined = node.children.find(
+      (c) => c.name === name && !(c.kind === 'file' && c.endingOnly && !isFinished(ctx.game)),
+    );
     if (!child) return null;
     if (child.kind === 'dir' && child.category && !isCategoryOpen(ctx.game, child.category)) {
       return { locked: child.category };
@@ -136,7 +138,7 @@ async function submit(args: string[], ctx: Context): Promise<Result> {
     if (!isCategoryOpen(before, id) && isCategoryOpen(state, id)) out.push(`Unlocked: ${id}/`);
   }
   if (repairStage(state) > repairStage(before)) out.push('Repairing display drivers…');
-  if (isFinished(state)) out.push('All 10 flags recovered. Read notes.txt to the end.');
+  if (isFinished(state)) out.push('All 10 flags recovered. Read admin_message.txt.');
   return out;
 }
 
@@ -246,6 +248,7 @@ const commands: Record<
       return { error: `ls: ${found.locked}/ is locked; ${lockReason(ctx.game, found.locked)}.` };
     if (found.node.kind === 'file') return [found.node.name];
     const names = found.node.children
+      .filter((c) => !(c.kind === 'file' && c.endingOnly && !isFinished(ctx.game)))
       .filter((c) => all || !c.name.startsWith('.'))
       .map((c) => {
         const locked = c.kind === 'dir' && c.category && !isCategoryOpen(ctx.game, c.category);
