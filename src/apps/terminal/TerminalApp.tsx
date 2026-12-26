@@ -16,10 +16,12 @@ export function TerminalApp({ onOpenApp }: { onOpenApp: (id: AppId) => void }) {
   const [historyIndex, setHistoryIndex] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const initialLines = useRef(lines);
   const inputId = useId();
 
-  // Keep the newest output in view.
+  // Keep the newest output in view once commands run, without scrolling List view on mount.
   useEffect(() => {
+    if (lines === initialLines.current) return;
     endRef.current?.scrollIntoView({ block: 'nearest' });
   }, [lines]);
 
@@ -60,7 +62,12 @@ export function TerminalApp({ onOpenApp }: { onOpenApp: (id: AppId) => void }) {
   };
 
   return (
-    <div className="term" onClick={() => inputRef.current?.focus()}>
+    <div
+      className="term"
+      onClick={() => {
+        if (!window.getSelection()?.toString()) inputRef.current?.focus();
+      }}
+    >
       <div className="term__log" role="log" aria-live="polite" aria-label="Terminal output">
         {lines.map((line, index) => (
           <p key={index} className={`term__line term__line--${line.kind}`}>
