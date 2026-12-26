@@ -41,7 +41,14 @@ export function DecoderTools({ fileText }: { fileText?: string }) {
   };
 
   return (
-    <section className="decoder" aria-label="Decoder tools">
+    <form
+      className="decoder"
+      aria-label="Decoder tools"
+      onSubmit={(event) => {
+        event.preventDefault();
+        decode();
+      }}
+    >
       <div className="decoder__row">
         <label htmlFor={ids.text}>Text to decode</label>
         {fileText !== undefined && (
@@ -59,21 +66,23 @@ export function DecoderTools({ fileText }: { fileText?: string }) {
         spellCheck={false}
       />
       <div className="decoder__row">
-        <label htmlFor={ids.kind}>Decoder</label>
-        <select
-          id={ids.kind}
-          className="field"
-          value={kind}
-          onChange={(event) => setKind(event.target.value as Kind)}
-        >
-          {(Object.keys(labels) as Kind[]).map((k) => (
-            <option key={k} value={k}>
-              {labels[k]}
-            </option>
-          ))}
-        </select>
+        <span className="decoder__field">
+          <label htmlFor={ids.kind}>Decoder</label>
+          <select
+            id={ids.kind}
+            className="field"
+            value={kind}
+            onChange={(event) => setKind(event.target.value as Kind)}
+          >
+            {(Object.keys(labels) as Kind[]).map((k) => (
+              <option key={k} value={k}>
+                {labels[k]}
+              </option>
+            ))}
+          </select>
+        </span>
         {needsArg && (
-          <>
+          <span className="decoder__field">
             <label htmlFor={ids.arg}>{kind === 'caesar' ? 'Shift back' : 'Key'}</label>
             <input
               id={ids.arg}
@@ -84,9 +93,9 @@ export function DecoderTools({ fileText }: { fileText?: string }) {
               autoComplete="off"
               spellCheck={false}
             />
-          </>
+          </span>
         )}
-        <button type="button" className="btn" onClick={decode}>
+        <button type="submit" className="btn">
           Decode
         </button>
       </div>
@@ -95,6 +104,6 @@ export function DecoderTools({ fileText }: { fileText?: string }) {
           {output.text}
         </p>
       )}
-    </section>
+    </form>
   );
 }
