@@ -80,6 +80,10 @@
   color: var(--on-title);
 }
 
+.phone__app[data-danger='true'] .phone__appbar {
+  background: var(--title-danger);
+}
+
 .phone__back {
   display: inline-flex;
   align-items: center;

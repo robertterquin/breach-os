@@ -56,7 +56,8 @@
 .surface:is([data-repair='0'], [data-repair='1'])
   :is(
     .win:not([data-danger='true']) .win__bar,
-    .win[data-active='true']:not([data-danger='true']) .win__bar
+    .win[data-active='true']:not([data-danger='true']) .win__bar,
+    .phone__app:not([data-danger='true']) .phone__appbar
   ) {
   background: var(--title-off);
 }

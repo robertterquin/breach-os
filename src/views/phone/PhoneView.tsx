@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppContent } from '../../apps/AppContent';
-import { iconLabel, isShown, windowTitle } from '../../apps/appStatus';
+import { iconLabel, isLocked, isShown, windowTitle } from '../../apps/appStatus';
 import { apps, getApp, type AppId } from '../../apps/registry';
 import { score } from '../../game/engine';
 import { useGame } from '../../game/useGame';
@@ -83,6 +83,7 @@ export function PhoneView() {
       {active && (
         <section
           className={`phone__app ${accentClass(active.accent)}`}
+          data-danger={isLocked(active, game)}
           aria-labelledby="phone-app-title"
         >
           <header className="phone__appbar">
