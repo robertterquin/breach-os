@@ -4,6 +4,7 @@ import { ChallengePanel } from '../shared/ChallengePanel';
 import { DecoderTools } from '../shared/DecoderTools';
 import { FileTabs } from '../shared/FileTabs';
 import { filesIn, readText } from '../terminal/files';
+import './NetworkApp.css';
 
 const files = filesIn('network');
 
@@ -21,7 +22,7 @@ export function NetworkApp() {
   return (
     <>
       <FileTabs names={files.map((f) => f.name)} selected={name} onSelect={setName} label="Logs" />
-      <div className="file-tabs">
+      <div className="network__filter">
         <label htmlFor={filterId}>Filter</label>
         <input
           id={filterId}
@@ -36,7 +37,7 @@ export function NetworkApp() {
           {shown.length} of {rows.length} rows
         </span>
       </div>
-      <pre className="crt-box">{[header, ...shown].join('\n')}</pre>
+      <pre className="crt-box network__log">{[header, ...shown].join('\n')}</pre>
       <DecoderTools />
       <ChallengePanel key={file.challenge} challengeId={file.challenge!} />
     </>
