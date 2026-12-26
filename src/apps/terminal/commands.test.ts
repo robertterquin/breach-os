@@ -135,11 +135,22 @@ test('hints: shown price first, paid on yes, free after 3 wrong tries; reset wip
   assert.equal(t.ctx.game.spent, 0);
 });
 
-test('decode and paths handle mistakes with readable errors', async () => {
+test('decode, ls flags, open, and paths handle mistakes with readable errors', async () => {
   const t = terminal();
   assert.match(await t.error('decode base32 189'), /not base32/);
   assert.match(await t.error('decode caesar x abc'), /decode caesar <shift>/);
+  assert.match(await t.error('decode caesar 3'), /decode caesar <shift> <text>/);
+  assert.match(await t.error('decode vigenere LABSEVEN'), /decode vigenere <key> <text>/);
+  assert.match(await t.error('decode reverse'), /decode reverse <text>/);
+  assert.match(await t.error('decode url'), /decode url <text>/);
   assert.match(await t.error('decode rot47 abc'), /no rot47 decoder/);
+  assert.match(await t.text('ls -la'), /crypto\//);
+  assert.match(await t.text('ls -al crypto'), /01_caesar\.txt/);
+  assert.match(await t.text('ls --all'), /readme\.txt/);
+  assert.match(await t.error('ls -z'), /unknown option -z/);
+  assert.match(await t.error('open'), /which app/);
+  assert.match(await t.text('open crypto/'), /Opening crypto/);
+  assert.match(await t.error('open ending'), /still corrupted/);
   assert.match(await t.error('cat nope.txt'), /no such file/);
   assert.match(await t.error('cd readme.txt'), /is a file/);
   assert.match(await t.error('flarp'), /command not found/);

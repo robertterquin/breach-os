@@ -102,9 +102,11 @@ function fileAt(
   return { file: found.node };
 }
 
-/** The text after the first `skip` words, spacing kept, e.g. the cipher text after `decode caesar 3`. */
-const rest = (input: string, skip: number) =>
-  input.trim().replace(new RegExp(`^(\\S+\\s+){${skip}}`), '');
+/** The text after the first `skip` words, spacing kept, or '' if fewer words were given. */
+function rest(input: string, skip: number): string {
+  const match = input.trim().match(new RegExp(`^(?:\\S+\\s+){${skip}}([\\s\\S]+)$`));
+  return match ? match[1] : '';
+}
 
 async function submit(args: string[], ctx: Context): Promise<Result> {
   // `submit FLAG{...}` or `submit crypto/03 FLAG{...}` (the second counts wrong tries for hints).
@@ -178,31 +180,34 @@ function status(ctx: Context): Result {
 const findTotal = (category: Category) => challenges.filter((c) => c.category === category).length;
 
 function decode(input: string): Result {
-  const [type] = input.trim().split(/\s+/).slice(1);
+  const tokens = input.trim().split(/\s+/);
+  const type = tokens[1];
   if (!type) return { error: `decode: which type? ${decoders.decoderNames.join(', ')}` };
   try {
     switch (type.toLowerCase()) {
       case 'caesar': {
-        const shift = Number(input.trim().split(/\s+/).at(2));
-        if (!Number.isInteger(shift))
+        const shift = Number(tokens[2]);
+        const text = rest(input, 3);
+        if (!Number.isInteger(shift) || !text)
           return { error: 'decode caesar <shift> <text>, e.g. decode caesar 3 Khoor' };
-        return [decoders.caesar(rest(input, 3), shift)];
+        return [decoders.caesar(text, shift)];
       }
       case 'vigenere': {
-        const key = input.trim().split(/\s+/).at(2);
-        if (!key) return { error: 'decode vigenere <key> <text>' };
-        return [decoders.vigenere(rest(input, 3), key)];
+        const key = tokens[2];
+        const text = rest(input, 3);
+        if (!key || !text) return { error: 'decode vigenere <key> <text>' };
+        return [decoders.vigenere(text, key)];
       }
       case 'base64':
-        return [decoders.base64(rest(input, 2))];
       case 'base32':
-        return [decoders.base32(rest(input, 2))];
       case 'reverse':
-        return [decoders.reverse(rest(input, 2))];
       case 'url':
-        return [decoders.url(rest(input, 2))];
-      case 'hex':
-        return [decoders.hex(rest(input, 2))];
+      case 'hex': {
+        const kind = type.toLowerCase() as 'base64' | 'base32' | 'reverse' | 'url' | 'hex';
+        const text = rest(input, 2);
+        if (!text) return { error: `decode ${kind} <text>` };
+        return [decoders[kind](text)];
+      }
       default:
         return { error: `decode: no ${type} decoder. Types: ${decoders.decoderNames.join(', ')}` };
     }
@@ -230,8 +235,11 @@ const commands: Record<
 > = {
   help: () => help,
   ls: (args, ctx) => {
-    const all = args.includes('-a');
-    const target = args.find((a) => a !== '-a');
+    const flags = args.filter((a) => a.startsWith('-'));
+    const unknownFlag = flags.find((f) => f !== '--all' && !/^-[al]+$/.test(f));
+    if (unknownFlag) return { error: `ls: unknown option ${unknownFlag}; try ls -a` };
+    const all = flags.some((f) => f === '--all' || f.includes('a'));
+    const target = args.find((a) => !a.startsWith('-'));
     const found = lookup(ctx, target);
     if (!found) return { error: `ls: ${target}: no such folder` };
     if ('locked' in found)
@@ -297,9 +305,13 @@ const commands: Record<
     return ['Progress wiped. The machine is broken again.'];
   },
   open: (args, ctx) => {
-    const query = args.join(' ').trim().toLowerCase();
+    const query = args.join(' ').trim().replace(/\/+$/, '').toLowerCase();
+    if (!query) return { error: 'open: which app? e.g. open crypto, open notes, open score' };
     const app = apps.find((a) => a.id === query || a.label.toLowerCase() === query);
     if (!app) return { error: `open: no app called "${query}".` };
+    if (app.endingOnly && !isFinished(ctx.game)) {
+      return { error: `${app.label} is still corrupted. Recover all 10 flags first.` };
+    }
     ctx.openApp(app.id);
     return [`Opening ${app.label}.`];
   },
