@@ -85,7 +85,6 @@
   /* Layers */
   --z-desktop: 0;
   --z-window: 10;
-  --z-sticky: 900;
   --z-dock: 1000;
   --z-menubar: 1100;
   --z-scanlines: 1500;

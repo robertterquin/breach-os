@@ -1,4 +1,4 @@
-// The decoder tools behind `decode <type>` (and the crypto notepad buttons in Phase 5).
+// The decoder tools shared by the terminal's `decode <type>` and DecoderTools.
 // Each takes text and returns plain text, or throws an Error whose message the terminal prints.
 
 export const decoderNames = ['caesar', 'base64', 'base32', 'vigenere', 'reverse', 'url', 'hex'];

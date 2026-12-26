@@ -8,7 +8,7 @@ import { revealElement } from '../../lib/reveal';
 import { Window } from '../../os';
 import './ListView.css';
 
-/** Every app on one plain scrolling page. Becomes the case file in Phase 7. */
+/** Case file view: every app on one plain scrolling page. */
 export function ListView() {
   const { game } = useGame();
   const goTo = useCallback((id: AppId) => {
